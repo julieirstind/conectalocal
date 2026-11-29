@@ -944,7 +944,7 @@ class _BotaoAcao extends StatelessWidget {
   });
 
   final String texto;
-  final Future<void> Function(BuildContext context) onTap;
+  final Future<void> Function() onTap;
   final bool contorno;
 
   @override
@@ -959,7 +959,7 @@ class _BotaoAcao extends StatelessWidget {
         ),
         child: _ToqueUnico(
           borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
+          onTap: (_) => onTap(),
           child: Center(
             child: Text(
               texto,
