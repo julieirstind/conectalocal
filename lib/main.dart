@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'constantes.dart';
+import 'empreendedor_screens.dart';
 import 'perfil_screen.dart';
+import 'cliente_screens.dart';
 
 const String enderecoBusca =
     'Rua Sattore, 234 - Bairro Cambuí, Campinas, SP, 13010-020';
@@ -11,7 +13,16 @@ const String fotoUrl =
 
 void main() => runApp(const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LocalizacaoScreen(),
+      home: EscolhaPerfilScreen(),
+      routes: {
+        '/escolha': (_) => const EscolhaPerfilScreen(),
+        '/localizacao': (_) => const LocalizacaoScreen(),
+        '/lojas': (_) => const LojasScreen(),
+        '/perfil-loja': (_) => const PerfilScreen(),
+        '/rota': (_) => const RotaScreen(),
+        '/instagram': (_) => const InstagramScreen(),
+        '/whatsapp': (_) => const WhatsAppScreen(),
+      },
     ));
 
 // Abre o Google Maps com a busca do endereço
@@ -38,33 +49,21 @@ class LocalizacaoScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 390),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height,
+          child: Column(
+            children: [
+              SizedBox(height: alturaMapa, child: _mapa(context)),
+              _enderecoComFoto(),
+              const SizedBox(height: 20),
+              _botao('Abrir no Maps', () => _abrirMaps(context)),
+              const SizedBox(height: 18),
+              _botao(
+                'Comércio Local',
+                () => navegarRotaClienteUmaVez(context, '/lojas'),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(height: alturaMapa, child: _mapa(context)),
-                  _enderecoComFoto(),
-                  const SizedBox(height: 20),
-                  _botao('Abrir no Maps', () => _abrirMaps(context)),
-                  const SizedBox(height: 18),
-                  _botao(
-                    'Comércio Local',
-                    () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const PerfilScreen()),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _barraInferior(context),
-                  const SizedBox(height: 24),
-                ],
-              ),
-            ),
+              const Spacer(),
+              _barraInferior(context),
+              const SizedBox(height: 40),
+            ],
           ),
         ),
       ),
@@ -108,7 +107,14 @@ class LocalizacaoScreen extends StatelessWidget {
                     child: IconButton(
                       icon: const Icon(Icons.arrow_back_ios_new,
                           color: corTitulo, size: 22),
-                      onPressed: () => mostrarAviso(context),
+                      onPressed: () {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => const EscolhaPerfilScreen(),
+                          ),
+                          (_) => false,
+                        );
+                      },
                     ),
                   ),
                   const Text(
@@ -184,9 +190,11 @@ class LocalizacaoScreen extends StatelessWidget {
   }
 
   Widget _barraInferior(BuildContext context) {
-    Widget item(IconData icone) => Expanded(
+    Widget item(IconData icone, {bool casa = false}) => Expanded(
           child: InkWell(
-            onTap: () => mostrarAviso(context),
+            onTap: () => casa
+                ? navegarRotaClienteUmaVez(context, '/localizacao')
+                : mostrarAviso(context),
             child: Center(child: Icon(icone, size: 24, color: corTexto)),
           ),
         );
@@ -200,7 +208,7 @@ class LocalizacaoScreen extends StatelessWidget {
           height: 44,
           child: Row(
             children: [
-              item(Icons.home_outlined),
+              item(Icons.home_outlined, casa: true),
               item(Icons.chat_bubble_outline),
               item(Icons.person_outline),
               item(Icons.calendar_today_outlined),

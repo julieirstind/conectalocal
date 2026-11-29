@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'constantes.dart';
-import 'segunda_tela.dart';
+import 'cliente_screens.dart';
 
 class _Avaliacao {
   final String nome;
@@ -137,10 +137,7 @@ class PerfilScreen extends StatelessWidget {
                     shape: const StadiumBorder(),
                     child: InkWell(
                       customBorder: const StadiumBorder(),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const SegundaTelaRota()),
-                      ),
+                      onTap: () => navegarRotaClienteUmaVez(context, '/rota'),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: Text('Como chegar', style: TextStyle(fontSize: 16, color: corTexto)),
@@ -158,7 +155,15 @@ class PerfilScreen extends StatelessWidget {
 
   Widget _icone(BuildContext context, String caminho, IconData reserva) {
     return InkWell(
-      onTap: () => mostrarAviso(context),
+      onTap: () {
+        if (caminho.contains('instagram')) {
+          navegarRotaClienteUmaVez(context, '/instagram');
+        } else if (caminho.contains('whatsapp')) {
+          navegarRotaClienteUmaVez(context, '/whatsapp');
+        } else {
+          mostrarAviso(context);
+        }
+      },
       child: SizedBox(
         width: 26,
         height: 26,
@@ -201,71 +206,60 @@ class PerfilScreen extends StatelessWidget {
   }
 
   Widget _resumo() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final larguraNota = constraints.maxWidth * 0.28;
-
-        return Row(
-          children: [
-            SizedBox(
-              width: larguraNota.clamp(90.0, 120.0),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      children: [
+        const SizedBox(
+          width: 110,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text('4.6', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-                        Text(' / 5', style: TextStyle(fontSize: 14)),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text('86 Reviews', style: TextStyle(fontSize: 13)),
+                  Text('4.6', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+                  Text(' / 5', style: TextStyle(fontSize: 14)),
                 ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                children: [
-                  for (var i = 0; i < 5; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        children: [
-                          _estrelas(5 - i, 12),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(2),
-                              child: LinearProgressIndicator(
-                                value: _contagemPorNota[i] / 70,
-                                minHeight: 4,
-                                color: corEstrela,
-                                backgroundColor: const Color(0xFFE6E6E6),
-                              ),
-                            ),
+              SizedBox(height: 4),
+              Text('86 Reviews', style: TextStyle(fontSize: 13)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              for (var i = 0; i < 5; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    children: [
+                      _estrelas(5 - i, 12),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: LinearProgressIndicator(
+                            value: _contagemPorNota[i] / 70,
+                            minHeight: 4,
+                            color: corEstrela,
+                            backgroundColor: const Color(0xFFE6E6E6),
                           ),
-                          SizedBox(
-                            width: 24,
-                            child: Text('${_contagemPorNota[i]}',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(fontSize: 11)),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+                      SizedBox(
+                        width: 24,
+                        child: Text('${_contagemPorNota[i]}',
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(fontSize: 11)),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
